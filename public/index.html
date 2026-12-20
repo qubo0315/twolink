@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TwoLink · 双人聊</title>
+<meta name="theme-color" content="#0e131f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TwoLink">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ============ 登录 ============ -->
+<section id="login" class="screen">
+  <div class="loginCard">
+    <div class="logoWrap"><img src="/icon-192.png" alt="" class="logoImg"></div>
+    <h1>TwoLink</h1>
+    <p class="sub">只属于两个人的房间</p>
+
+    <label class="field">
+      <span>你的昵称</span>
+      <input id="inName" maxlength="12" placeholder="比如 小北" autocomplete="nickname">
+    </label>
+    <label class="field">
+      <span>房间密码</span>
+      <input id="inCode" type="password" inputmode="numeric" placeholder="默认 888888" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>端到端暗号 <em>可选，两边填一样的才会加密</em></span>
+      <input id="inPass" type="password" placeholder="留空 = 不加密" autocomplete="off">
+    </label>
+
+    <button id="btnEnter" class="primary">进入房间</button>
+    <div id="loginErr" class="err"></div>
+    <p class="footTip">同一房间最多 2 人，第三个人会被挡在门外</p>
+  </div>
+</section>
+
+<!-- ============ 聊天 ============ -->
+<section id="app" class="screen hidden">
+  <header class="top">
+    <div class="avatar" id="peerAvatar">?</div>
+    <div class="meta">
+      <div class="nm" id="peerName">等待对方…</div>
+      <div class="st" id="peerStatus"><i class="dot"></i><span>连接中</span></div>
+    </div>
+    <div class="acts">
+      <button class="iconBtn" id="btnVoice" title="语音通话" aria-label="语音通话">
+        <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .58 3.6 1 1 0 0 1-.25 1z"/></svg>
+      </button>
+      <button class="iconBtn" id="btnVideo" title="视频通话" aria-label="视频通话">
+        <svg viewBox="0 0 24 24"><path d="M15 8.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1.5l4.3 2.6a.7.7 0 0 0 1-.6V6.5a.7.7 0 0 0-1-.6z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="msgs" class="msgs"></main>
+
+  <div id="typingTip" class="typing hidden"><span></span><span></span><span></span> 对方正在输入</div>
+
+  <footer class="composer">
+    <button class="iconBtn plus" id="btnAttach" title="发送文件" aria-label="发送文件">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <textarea id="input" rows="1" placeholder="说点什么…" enterkeyhint="send"></textarea>
+    <button class="sendBtn" id="btnSend" aria-label="发送">
+      <svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+    </button>
+  </footer>
+
+  <input type="file" id="fileInput" multiple hidden>
+
+  <div id="upBar" class="upbar hidden">
+    <div class="upFill" id="upFill"></div>
+    <span class="upText" id="upText">上传中…</span>
+  </div>
+</section>
+
+<!-- ============ 通话 ============ -->
+<section id="call" class="call hidden">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div class="callTop">
+    <span id="callPeerName">通话中</span>
+    <span id="callTimer" class="timer"></span>
+  </div>
+  <div class="callBar">
+    <button id="btnMute" class="round" title="静音">
+      <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg>
+    </button>
+    <button id="btnCam" class="round" title="摄像头">
+      <svg viewBox="0 0 24 24"><path d="M15 8.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1.5l4.3 2.6a.7.7 0 0 0 1-.6V6.5a.7.7 0 0 0-1-.6z"/></svg>
+    </button>
+    <button id="btnHangup" class="round hangup" title="挂断">
+      <svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .58 3.6 1 1 0 0 1-.25 1z"/></svg>
+    </button>
+  </div>
+  <div class="callHint" id="callHint"></div>
+</section>
+
+<!-- ============ 来电 ============ -->
+<div id="incoming" class="modal hidden">
+  <div class="modalCard">
+    <div class="ringAvatar" id="inAvatar">?</div>
+    <h2 id="inTitle">对方邀请你通话</h2>
+    <p id="inKind">视频通话</p>
+    <div class="modalBtns">
+      <button id="btnReject" class="ghost">拒绝</button>
+      <button id="btnAccept" class="primary">接听</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

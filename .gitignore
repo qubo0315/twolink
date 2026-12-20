@@ -1,0 +1,7 @@
+node_modules/
+_tools/
+_out.log
+_err.log
+_selftest.js
+_wirecheck.js
+.env
